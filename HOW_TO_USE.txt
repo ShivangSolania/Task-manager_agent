@@ -1,0 +1,35 @@
+Personal Manager Agent
+
+Setup
+1. Install dependencies:
+   pip install -r requirements.txt
+
+2. Configure .env:
+   OPENROUTER_API_KEY=your_key
+   OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
+   OPENROUTER_MODEL=openrouter/owl-alpha:free
+   TELEGRAM_BOT_TOKEN=your_telegram_token
+
+Optional tool keys:
+   SERPER_API_KEY=for web search
+   CALCOM_API_KEY=for calendar actions
+   RESEND_API_KEY=for email sending
+   NOTION_API_KEY=for Notion actions
+
+Run
+   python main.py
+
+Current flow
+   START -> input_node -> MainAgent_Node -> memory_update_node -> END
+
+Behavior
+- input_node only normalizes user_goal and chat_id.
+- MainAgent_Node searches read-only skills and tool specs before acting.
+- The agent runs a ReAct loop for up to 4 iterations.
+- Each iteration can call one tool, return a final answer, or mark that more work is needed.
+- Skills are never edited dynamically.
+- Tools are local ToolSpec entries in tools/__init__.py.
+
+Verification
+   python -m py_compile main.py input_node.py mainagent_node.py telegram_agent.py session.py config.py memory\memory_manager.py skills\skills_manager.py tools\api_tools.py tools\local_tools.py tools\__init__.py
+   pytest
